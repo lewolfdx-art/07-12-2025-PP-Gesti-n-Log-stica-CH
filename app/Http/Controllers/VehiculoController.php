@@ -1,0 +1,59 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Vehiculo;
+use Illuminate\Http\Request;
+
+class VehiculoController extends Controller
+{
+    public function index()
+    {
+        $vehiculos = Vehiculo::all();
+        return view('admin.vehiculos.index', compact('vehiculos'));
+    }
+
+    public function create()
+    {
+        return view('admin.vehiculos.create');
+    }
+
+    public function store(Request $request)
+    {
+        $request->validate([
+            'placa' => 'required|string|max:20|unique:vehiculos,placa',
+            'tipo' => 'required|string|max:50',
+            'marca' => 'required|string|max:50',
+            'estado' => 'required|in:disponible,en servicio,mantenimiento',
+        ]);
+
+        Vehiculo::create($request->all());
+
+        return redirect()->route('admin.vehiculos.index')->with('success', 'Vehículo registrado correctamente.');
+    }
+
+    public function edit(Vehiculo $vehiculo)
+    {
+        return view('admin.vehiculos.edit', compact('vehiculo'));
+    }
+
+    public function update(Request $request, Vehiculo $vehiculo)
+    {
+        $request->validate([
+            'placa' => 'required|string|max:20|unique:vehiculos,placa,' . $vehiculo->id,
+            'tipo' => 'required|string|max:50',
+            'marca' => 'required|string|max:50',
+            'estado' => 'required|in:disponible,en servicio,mantenimiento',
+        ]);
+
+        $vehiculo->update($request->all());
+
+        return redirect()->route('admin.vehiculos.index')->with('success', 'Vehículo actualizado.');
+    }
+
+    public function destroy(Vehiculo $vehiculo)
+    {
+        $vehiculo->delete();
+        return redirect()->route('admin.vehiculos.index')->with('success', 'Vehículo eliminado.');
+    }
+}

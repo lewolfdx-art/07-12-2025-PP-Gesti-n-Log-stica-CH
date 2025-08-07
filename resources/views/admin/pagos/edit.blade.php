@@ -8,9 +8,9 @@
         <i class="bi bi-pencil-square"></i> Editar Pago
     </h2>
 
-    {{-- Mostrar errores si los hay --}}
+    {{-- ⚠️ Mensajes de error --}}
     @if ($errors->any())
-        <div class="bg-red-100 text-red-800 p-4 rounded mb-4">
+        <div class="bg-red-100 text-red-700 p-4 rounded mb-4">
             <ul class="list-disc pl-5">
                 @foreach ($errors->all() as $error)
                     <li>{{ $error }}</li>
@@ -19,64 +19,76 @@
         </div>
     @endif
 
-    <form action="{{ route('admin.pagos.update', $pago) }}" method="POST" class="space-y-5">
+    {{-- 🔙 Botón de volver --}}
+    <div class="mb-6">
+        <a href="{{ route('admin.pagos.index') }}"
+           class="inline-flex items-center px-5 py-2.5 rounded-xl shadow-md text-sm font-semibold bg-gray-600 text-white hover:bg-gray-700">
+            <i class="bi bi-arrow-left-circle mr-2"></i> Volver
+        </a>
+    </div>
+
+    {{-- 📝 Formulario de edición --}}
+    <form action="{{ route('admin.pagos.update', $pago->id) }}" method="POST">
         @csrf
         @method('PUT')
 
-        {{-- Cliente --}}
-        <div>
-            <label for="cliente_id" class="block font-semibold text-gray-700 mb-1">Cliente</label>
-            <select name="cliente_id" id="cliente_id" class="w-full border border-gray-300 rounded px-4 py-2" required>
-                @foreach ($clientes as $cliente)
-                    <option value="{{ $cliente->id }}" {{ $pago->cliente_id == $cliente->id ? 'selected' : '' }}>
-                        {{ $cliente->nombre }}
-                    </option>
-                @endforeach
-            </select>
+        {{-- 📌 Cliente --}}
+        <div class="mb-5">
+            <label class="block font-semibold text-gray-700 mb-1">Cliente</label>
+            <input type="text" class="w-full border rounded px-4 py-2 bg-gray-100" 
+                   value="{{ $pago->cliente->nombre }}" readonly>
+            <input type="hidden" name="cliente_id" value="{{ $pago->cliente_id }}">
         </div>
 
-        {{-- Deuda asociada --}}
-        <div>
-            <label for="deuda_id" class="block font-semibold text-gray-700 mb-1">Deuda Asociada</label>
-            <select name="deuda_id" id="deuda_id" class="w-full border border-gray-300 rounded px-4 py-2" required>
-                <option value="">-- Selecciona una deuda --</option>
-                @foreach ($deudas as $deuda)
-                    <option value="{{ $deuda->id }}" {{ $pago->deuda_id == $deuda->id ? 'selected' : '' }}>
-                        {{ $deuda->cliente->nombre }} | S/ {{ number_format($deuda->monto, 2) }} | {{ $deuda->fecha }} ({{ ucfirst($deuda->estado) }})
-                    </option>
-                @endforeach
-            </select>
+        {{-- 💰 Monto Total --}}
+        <div class="mb-5">
+            <label class="block font-semibold text-gray-700 mb-1">Monto Total de la Deuda</label>
+            <input type="text" class="w-full border rounded px-4 py-2 bg-gray-100" 
+                   value="S/ {{ number_format($pago->monto_total, 2) }}" readonly>
         </div>
 
-        {{-- Monto --}}
-        <div>
-            <label for="monto" class="block font-semibold text-gray-700 mb-1">Monto (S/.)</label>
-            <input type="number" name="monto" id="monto" value="{{ old('monto', $pago->monto) }}" step="0.01" class="w-full border border-gray-300 rounded px-4 py-2" required>
-        </div>
-        
-        {{-- Monto Total --}}
-        <div>
-            <label for="monto_total" class="block font-semibold text-gray-700 mb-1">Monto Total</label>
-            <input type="number" name="monto_total" id="monto_total"
-                value="{{ old('monto_total', $pago->monto_total ?? '') }}" step="0.01"
-                class="w-full border border-gray-300 rounded px-4 py-2" required>
-        </div>
-
-        {{-- Abono --}}
-        <div>
-            <label for="abono" class="block font-semibold text-gray-700 mb-1">Abono</label>
-            <input type="number" name="abono" id="abono"
-                value="{{ old('abono', $pago->abono ?? '') }}" step="0.01"
-                class="w-full border border-gray-300 rounded px-4 py-2" required>
+        {{-- 📜 Historial de Abonos --}}
+        <div class="mb-5">
+            <label class="block font-semibold text-gray-700 mb-2">Historial de Abonos</label>
+            <div class="border rounded-lg bg-gray-50 p-3">
+                @if($pago->historial_abonos && count($pago->historial_abonos) > 0)
+                    <ul class="list-disc pl-5 text-gray-700">
+                        @foreach($pago->historial_abonos as $abono)
+                            <li><strong>S/ {{ number_format($abono->monto, 2) }}</strong> - {{ \Carbon\Carbon::parse($abono->fecha)->format('d/m/Y') }}</li>
+                        @endforeach
+                    </ul>
+                @else
+                    <p class="text-gray-500 italic">No hay abonos registrados aún.</p>
+                @endif
+            </div>
         </div>
 
-        {{-- Fecha --}}
-        <div>
+        {{-- 📉 Saldo de Deuda Restante --}}
+        <div class="mb-5">
+            <label class="block font-semibold text-gray-700 mb-1">Saldo de Deuda Restante</label>
+            <input type="text" id="saldo_deuda" class="w-full border rounded px-4 py-2 bg-gray-100"
+                   value="{{ number_format($pago->saldo_deuda, 2, '.', '') }}"
+                   name="saldo_deuda"
+                   readonly>
+        </div>
+
+        {{-- ➕ Nuevo abono --}}
+        <div class="mb-5">
+            <label for="abono" class="block font-semibold text-gray-700 mb-1">Nuevo abono</label>
+            <input type="number" name="abono" id="abono" step="0.01" min="0" 
+                   class="w-full border border-gray-300 rounded px-4 py-2"
+                   placeholder="Ingrese nuevo abono" required>
+        </div>
+
+        {{-- 📅 Fecha de pago --}}
+        <div class="mb-5">
             <label for="fecha" class="block font-semibold text-gray-700 mb-1">Fecha de Pago</label>
-            <input type="date" name="fecha" id="fecha" value="{{ old('fecha', $pago->fecha) }}" class="w-full border border-gray-300 rounded px-4 py-2" required>
+            <input type="date" name="fecha" id="fecha"
+                   value="{{ old('fecha', $pago->fecha) }}"
+                   class="w-full border border-gray-300 rounded px-4 py-2" required>
         </div>
 
-        {{-- Categoría de método --}}
+        {{-- 💳 Método de pago --}}
         <div class="mb-5">
             <label for="categoria_pago" class="block font-semibold text-gray-700 mb-1">Método de Pago</label>
             <select name="categoria_pago" id="categoria_pago"
@@ -87,44 +99,45 @@
                 <option value="deposito" {{ $pago->categoria_pago == 'deposito' ? 'selected' : '' }}>🏦 Depósito / Transferencia Bancaria</option>
                 <option value="billetera" {{ $pago->categoria_pago == 'billetera' ? 'selected' : '' }}>📲 Billeteras Digitales</option>
                 <option value="tarjeta" {{ $pago->categoria_pago == 'tarjeta' ? 'selected' : '' }}>💳 Tarjeta Crédito/Débito</option>
-                <option value="pasarela" {{ $pago->categoria_pago == 'pasarela' ? 'selected' : '' }}>🌐 Pasarela de Pago Online</option>
-                <option value="agente" {{ $pago->categoria_pago == 'agente' ? 'selected' : '' }}>💱 Agentes o Cajeros</option>
+                <option value="pasarela" {{ $pago->categoria_pago == 'pasarela' ? 'selected' : '' }}>🌐 Pasarela de Pago</option>
+                <option value="agente" {{ $pago->categoria_pago == 'agente' ? 'selected' : '' }}>💱 Agentes / Cajeros</option>
                 <option value="cheque" {{ $pago->categoria_pago == 'cheque' ? 'selected' : '' }}>📧 Cheque / Letra</option>
             </select>
         </div>
 
-        {{-- Detalle del método --}}
+        {{-- 🔽 Submétodo --}}
         <div id="submetodo_wrapper" class="mb-5 hidden">
-            <label for="metodo" class="block font-semibold text-gray-700 mb-1">Seleccione detalle</label>
+            <label for="metodo" class="block font-semibold text-gray-700 mb-1">Detalle del método</label>
             <select name="metodo" id="metodo"
                     class="w-full border border-gray-300 rounded px-4 py-2 focus:ring-2 focus:ring-blue-600 focus:outline-none"
-                    required>
-                {{-- Se llena con JS --}}
-            </select>
+                    required></select>
         </div>
 
-        {{-- Estado --}}
-        <div>
+        {{-- 🔄 Estado --}}
+        <div class="mb-5">
             <label for="estado" class="block font-semibold text-gray-700 mb-1">Estado</label>
-            <select name="estado" id="estado" class="w-full border border-gray-300 rounded px-4 py-2" required>
+            <select name="estado" id="estado" 
+                    class="w-full border border-gray-300 rounded px-4 py-2" required>
                 <option value="completado" {{ $pago->estado == 'completado' ? 'selected' : '' }}>Completado</option>
                 <option value="pendiente" {{ $pago->estado == 'pendiente' ? 'selected' : '' }}>Pendiente</option>
             </select>
         </div>
 
-        {{-- Botones --}}
-        <div class="flex gap-4 pt-4">
-            <button type="submit" class="bg-blue-700 text-white px-6 py-2 rounded hover:bg-blue-800 transition">
-                <i class="bi bi-check-circle"></i> Actualizar
-            </button>
-            <a href="{{ route('admin.pagos.index') }}" class="bg-gray-500 text-white px-6 py-2 rounded hover:bg-gray-600 transition">
-                <i class="bi bi-arrow-left-circle"></i> Cancelar
+        {{-- 🔘 Botones --}}
+        <div class="flex justify-between mt-8">
+            <a href="{{ route('admin.pagos.index') }}"
+               class="bg-gray-500 hover:bg-gray-600 text-white font-semibold px-6 py-2 rounded transition duration-300 ease-in-out">
+                Cancelar
             </a>
+            <button type="submit"
+                    class="bg-red-600 hover:bg-red-700 text-white font-semibold px-6 py-2 rounded transition duration-300 ease-in-out">
+                Actualizar Pago
+            </button>
         </div>
     </form>
 </div>
-@endsection
 
+{{-- 📜 Scripts --}}
 @push('scripts')
 <script>
     document.addEventListener('DOMContentLoaded', function () {
@@ -134,10 +147,7 @@
 
         const opciones = {
             efectivo: ["Efectivo", "Pago contra entrega"],
-            deposito: [
-                "Depósito - BCP", "Depósito - Interbank", "Depósito - BBVA Perú",
-                "Depósito - Scotiabank", "Depósito - Banco de la Nación", "Transferencia Interbancaria"
-            ],
+            deposito: ["Depósito - BCP", "Depósito - Interbank", "Depósito - BBVA Perú", "Depósito - Scotiabank", "Banco de la Nación", "Transferencia Interbancaria"],
             billetera: ["Yape", "Plin", "Tunki", "Agora"],
             tarjeta: ["Visa", "MasterCard", "American Express"],
             pasarela: ["Culqi", "Niubiz", "Izipay", "PayU", "MercadoPago", "Stripe"],
@@ -163,7 +173,7 @@
             }
         }
 
-        // Precarga en edición
+        // ✅ Cargar automáticamente si ya existe método seleccionado
         const categoriaActual = "{{ old('categoria_pago', $pago->categoria_pago) }}";
         const metodoActual = "{{ old('metodo', $pago->metodo) }}";
         if (categoriaActual) {
@@ -177,3 +187,4 @@
     });
 </script>
 @endpush
+@endsection

@@ -24,10 +24,18 @@ class VehiculoController extends Controller
             'placa' => 'required|string|max:20|unique:vehiculos,placa',
             'tipo' => 'required|string|max:50',
             'marca' => 'required|string|max:50',
-            'estado' => 'required|in:disponible,en servicio,mantenimiento',
+            'estado' => 'required|in:disponible,proceso de vaciado en curso,en mantenimiento',
+            'tipo_falla' => 'nullable|string|max:50',
+            'parte_vehiculo' => 'nullable|string|max:100',
+            'descripcion_falla' => 'nullable|string|max:500',
         ]);
 
-        Vehiculo::create($request->all());
+        $data = $request->only([
+            'placa', 'tipo', 'marca', 'estado',
+            'tipo_falla', 'parte_vehiculo', 'descripcion_falla'
+        ]);
+
+        Vehiculo::create($data);
 
         return redirect()->route('admin.vehiculos.index')->with('success', 'Vehículo registrado correctamente.');
     }
@@ -43,12 +51,20 @@ class VehiculoController extends Controller
             'placa' => 'required|string|max:20|unique:vehiculos,placa,' . $vehiculo->id,
             'tipo' => 'required|string|max:50',
             'marca' => 'required|string|max:50',
-            'estado' => 'required|in:disponible,en servicio,mantenimiento',
+            'estado' => 'required|in:disponible,proceso de vaciado en curso,en mantenimiento',
+            'tipo_falla' => 'nullable|string|max:50',
+            'parte_vehiculo' => 'nullable|string|max:100',
+            'descripcion_falla' => 'nullable|string|max:500',
         ]);
 
-        $vehiculo->update($request->all());
+        $data = $request->only([
+            'placa', 'tipo', 'marca', 'estado',
+            'tipo_falla', 'parte_vehiculo', 'descripcion_falla'
+        ]);
 
-        return redirect()->route('admin.vehiculos.index')->with('success', 'Vehículo actualizado.');
+        $vehiculo->update($data);
+
+        return redirect()->route('admin.vehiculos.index')->with('success', 'Vehículo actualizado correctamente.');
     }
 
     public function destroy(Vehiculo $vehiculo)
@@ -56,4 +72,10 @@ class VehiculoController extends Controller
         $vehiculo->delete();
         return redirect()->route('admin.vehiculos.index')->with('success', 'Vehículo eliminado.');
     }
+
+    public function show(Vehiculo $vehiculo)
+    {
+        return view('admin.vehiculos.show', compact('vehiculo'));
+    }
 }
+    

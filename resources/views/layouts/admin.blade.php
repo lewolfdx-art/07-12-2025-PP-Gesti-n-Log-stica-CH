@@ -14,7 +14,24 @@
     <style>
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #f2f2f2;
+            background: url('{{ asset('img/pnlC.jpg') }}') no-repeat center center fixed;
+            background-size: cover;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh; /* ✅ asegura que la página ocupe toda la altura */
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ✅ Capa de oscurecimiento para mejor contraste de textos */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            z-index: -1;
         }
 
         .admin-link {
@@ -22,11 +39,13 @@
             border-radius: 0.5rem;
             transition: background-color 0.3s ease, transform 0.2s ease;
             font-weight: 500;
+            font-size: 1rem;
         }
 
         .admin-link:hover {
             background-color: #a80000;
             transform: scale(1.05);
+            box-shadow: 0 0 10px #3B82F6;
         }
 
         .btn-rojo {
@@ -90,6 +109,7 @@
 
         .footer {
             background-color: #8c0000;
+            margin-top: auto; /* ✅ empuja el footer al fondo si hay poco contenido */
         }
     </style>
 
@@ -97,12 +117,15 @@
 </head>
 <body>
 
+    <!-- ✅ Overlay para oscurecer ligeramente la imagen -->
+    <div class="overlay"></div>
+
     <!-- NAVBAR ADMIN -->
     <nav class="navbar text-white px-8 py-5 shadow-md flex justify-between items-center sticky top-0 z-50">
         <div class="font-bold text-2xl flex items-center gap-2">
             <i class="bi bi-tools"></i> Panel Admin | Concretera Huancayo
         </div>
-        <div class="flex gap-4 text-sm">
+        <div class="flex gap-4">
             <a href="{{ route('admin.inicio') }}" class="admin-link">Inicio</a>
             <a href="{{ route('clientes.index') }}" class="admin-link">Clientes</a>
             <a href="{{ route('admin.productos.index') }}" class="admin-link">Productos</a>
@@ -114,17 +137,16 @@
     </nav>
 
     <!-- CONTENIDO PRINCIPAL -->
-    <main class="max-w-7xl mx-auto px-8 py-10">
+    <main class="max-w-7xl mx-auto px-8 py-10 main-content">
         @yield('content')
     </main>
 
-    <!-- FOOTER ADMIN -->
+    <!-- FOOTER (se queda al fondo pero NO flotando) -->
     <footer class="footer text-white text-center py-4 text-sm">
         © {{ date('Y') }} Concretera Huancayo - Panel Administrativo
     </footer>
 
-{{-- Scripts dinámicos que se apilan desde las vistas --}}
-@stack('scripts')
+    @stack('scripts')
 
 </body>
 </html>

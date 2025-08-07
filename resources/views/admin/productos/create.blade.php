@@ -20,7 +20,11 @@
 
     <div>
         <label class="block font-semibold">Categoría</label>
-        <input type="text" name="categoria" value="{{ old('categoria') }}" class="w-full border rounded p-2">
+        <select name="categoria" class="w-full border rounded p-2" required>
+            <option value="">-- Selecciona una categoría --</option>
+            <option value="Tipos de Concreto" {{ old('categoria') == 'Tipos de Concreto' ? 'selected' : '' }}>Tipos de Concreto</option>
+            <option value="Servicios Complementarios" {{ old('categoria') == 'Servicios Complementarios' ? 'selected' : '' }}>Servicios Complementarios</option>
+        </select>
     </div>
 
     <div>

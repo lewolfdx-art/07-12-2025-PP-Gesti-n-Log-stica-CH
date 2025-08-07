@@ -17,61 +17,64 @@
             </div>
 
             {{-- Título con icono --}}
-            <h2 class="text-2xl font-extrabold text-[#002366] mb-6 flex items-center justify-center gap-2">
-                <i class="bi bi-truck-front-fill text-orange-600 text-3xl"></i>
-                <span class="text-orange-600">Concretera</span><span class="underline">Huancayo</span>
+            <h2 class="text-2xl font-extrabold text-white mb-6 flex items-center justify-center gap-2">
+                <i class="bi bi-truck-front-fill text-white text-3xl"></i>
+                <span class="text-white">Concretera</span><span class="underline text-white">Huancayo</span>
             </h2>
 
             {{-- Formulario --}}
             <form method="POST" action="{{ route('login') }}" onsubmit="handleLogin(event)" novalidate>
                 @csrf
 
-            {{-- Usuario --}}
-            <div class="mb-4 text-left">
-                <label for="email" class="block text-white font-semibold mb-1">Usuario</label>
-                <input
-                    id="email"
-                    name="email"
-                    type="text"
-                    value="{{ old('email') }}"
-                    required
-                    autofocus
-                    autocomplete="username"
-                    placeholder="Ingresa tu usuario"
-                    class="w-full border border-gray-300 p-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition text-white @error('email') border-red-500 @enderror"
-                    aria-describedby="emailHelp"
-                >
-                @error('email')
-                    <p class="text-red-600 text-sm mt-1">{{ $message }}</p>
-                @enderror
-            </div>
+                {{-- Usuario --}}
+                <div class="mb-4 text-left">
+                    <label for="email" class="block text-white font-semibold mb-1">Usuario</label>
+                    <input
+                        id="email"
+                        name="email"
+                        type="text"
+                        value="{{ old('email') }}"
+                        required
+                        autofocus
+                        autocomplete="username"
+                        placeholder="Ingresa tu usuario"
+                        class="w-full border border-gray-300 p-2 rounded-lg 
+                               focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500 
+                               transition placeholder-gray-500 text-black @error('email') border-red-500 @enderror"
+                        aria-describedby="emailHelp"
+                    >
+                    @error('email')
+                        <p class="text-red-600 text-sm mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
 
-                        {{-- Contraseña --}}
-                        <div class="mb-6 text-left relative">
-                            <label for="password" class="block text-white font-semibold mb-1">Contraseña</label>
-                            <input
-                                id="password"
-                                name="password"
-                                type="password"
-                                required
-                                autocomplete="current-password"
-                                placeholder="Ingresa tu contraseña"
-                                class="w-full border border-gray-300 p-2 pr-10 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition text-white @error('password') border-red-500 @enderror"
-                            >
-                            <button
-                                type="button"
-                                aria-label="Mostrar/Ocultar contraseña"
-                                class="absolute right-3 top-2.5 text-gray-400 hover:text-orange-500 focus:outline-none select-none"
-                                onclick="togglePassword()"
-                                tabindex="-1"
-                            >
-                                <i id="toggleIcon" class="bi bi-eye-slash text-lg"></i>
-                            </button>
-                            @error('password')
-                                <p class="text-red-600 text-sm mt-1">{{ $message }}</p>
-                            @enderror
-                        </div>
-
+                {{-- Contraseña --}}
+                <div class="mb-6 text-left relative">
+                    <label for="password" class="block text-white font-semibold mb-1">Contraseña</label>
+                    <input
+                        id="password"
+                        name="password"
+                        type="password"
+                        required
+                        autocomplete="current-password"
+                        placeholder="Ingresa tu contraseña"
+                        class="w-full border border-gray-300 p-2 pr-10 rounded-lg 
+                               focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500 
+                               transition text-black @error('password') border-red-500 @enderror"
+                    >
+                    <button
+                        type="button"
+                        aria-label="Mostrar/Ocultar contraseña"
+                        class="absolute right-3 top-2.5 text-gray-400 hover:text-orange-500 focus:outline-none select-none"
+                        onclick="togglePassword()"
+                        tabindex="-1"
+                    >
+                        <i id="toggleIcon" class="bi bi-eye-slash text-lg"></i>
+                    </button>
+                    @error('password')
+                        <p class="text-red-600 text-sm mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
 
                 {{-- Botón --}}
                 <button
@@ -114,8 +117,9 @@
             AJUSTES DEL SISTEMA
         </header>
 
+        {{-- Brillo --}}
         <section class="px-4 py-4 border-b border-gray-700">
-            <label for="brilloRange" class="block text-sm font-semibold mb-2">Brillo</label>
+            <label for="brilloRange" class="block text-sm font-semibold mb-2">🌞 Brillo</label>
             <input
                 id="brilloRange"
                 type="range"
@@ -127,31 +131,63 @@
             >
         </section>
 
+        {{-- Modo Descanso --}}
         <section class="px-4 py-4 border-b border-gray-700">
-            <label for="idiomaSelect" class="block text-sm font-semibold mb-2">Idioma</label>
-            <select
-                id="idiomaSelect"
-                class="w-full p-2 rounded-md bg-gray-700 text-white focus:outline-none focus:ring-2 focus:ring-orange-400"
-            >
-                <option value="es">Español</option>
-                <option value="en">Inglés</option>
-                <option value="pt">Portugués</option>
-            </select>
-        </section>
-
-        <section class="px-4 py-4 border-b border-gray-700">
-            <div class="flex justify-between items-center text-sm">
-                <span class="font-semibold">Modo Privado</span>
+            <div class="flex justify-between items-center">
+                <span class="font-semibold">🌙 Modo Descanso</span>
                 <button
                     type="button"
                     class="bg-gray-600 px-3 py-1 rounded hover:bg-orange-600 transition"
-                    onclick="alert('Funcionalidad de modo privado aún no implementada')"
+                    onclick="toggleDescanso()"
                 >
-                    Habilitar
+                    Activar/Desactivar
                 </button>
             </div>
         </section>
 
+        {{-- Tema Oscuro/Claro --}}
+        <section class="px-4 py-4 border-b border-gray-700">
+            <div class="flex justify-between items-center">
+                <span class="font-semibold">🎨 Tema</span>
+                <button
+                    type="button"
+                    class="bg-gray-600 px-3 py-1 rounded hover:bg-blue-600 transition"
+                    onclick="toggleDarkMode()"
+                >
+                    Oscuro/Claro
+                </button>
+            </div>
+        </section>
+
+        {{-- Modo Privado --}}
+        <section class="px-4 py-4 border-b border-gray-700">
+            <div class="flex justify-between items-center">
+                <span class="font-semibold">🔒 Modo Privado</span>
+                <button
+                    type="button"
+                    class="bg-gray-600 px-3 py-1 rounded hover:bg-red-600 transition"
+                    onclick="toggleModoPrivado()"
+                >
+                    Activar/Desactivar
+                </button>
+            </div>
+        </section>
+
+        {{-- Prueba de Alarma --}}
+        <section class="px-4 py-4 border-b border-gray-700">
+            <div class="flex justify-between items-center">
+                <span class="font-semibold">🔔 Alarma de Seguridad</span>
+                <button
+                    type="button"
+                    class="bg-gray-600 px-3 py-1 rounded hover:bg-yellow-600 transition"
+                    onclick="pruebaAlarma()"
+                >
+                    Probar
+                </button>
+            </div>
+        </section>
+
+        {{-- Cerrar Ajustes --}}
         <div class="text-center py-3">
             <button
                 type="button"
@@ -162,16 +198,24 @@
             </button>
         </div>
     </aside>
-
-    {{-- Redes Sociales --}}
-    <nav class="absolute bottom-6 left-1/2 transform -translate-x-1/2 flex gap-8 text-white text-3xl" aria-label="Redes sociales">
-        <a href="https://www.facebook.com/ConcreteraHuancayoAreaIngenieriayConstruccion/" target="_blank" rel="noopener" class="hover:text-orange-400 transition" aria-label="Facebook">
-            <i class="bi bi-facebook"></i>
-        </a>
-    </nav>
 </div>
 
-{{-- Scripts --}}
+{{-- ESTILOS EXTRA --}}
+<style>
+    /* 🌙 Filtro cálido */
+    .modo-descanso {
+        filter: brightness(85%) sepia(20%) hue-rotate(10deg);
+        background-color: #f5f2e9;
+    }
+
+    /* 🎨 Tema oscuro */
+    .modo-oscuro {
+        background-color: #111 !important;
+        color: #f5f5f5 !important;
+    }
+</style>
+
+{{-- SCRIPTS --}}
 <script>
     function togglePassword() {
         const input = document.getElementById("password");
@@ -196,9 +240,58 @@
         document.getElementById('adminSettings').classList.toggle('hidden');
     }
 
+    /* 🌞 Ajustar brillo */
     function ajustarBrillo(valor) {
         const fondo = document.getElementById('fondo-login');
         fondo.style.filter = `brightness(${valor}%)`;
+    }
+
+    /* 🌙 Modo Descanso */
+    function toggleDescanso() {
+        document.body.classList.toggle('modo-descanso');
+    }
+
+    /* 🎨 Tema Oscuro/Claro */
+    function toggleDarkMode() {
+        document.body.classList.toggle('modo-oscuro');
+    }
+
+    /* 🔒 Modo Privado */
+    function toggleModoPrivado() {
+        document.body.classList.toggle('modo-privado');
+
+        if (document.body.classList.contains('modo-privado')) {
+            alert('✅ Modo Privado Activado: se bloquean teclas y copiado');
+
+            // Bloquear combinaciones peligrosas
+            document.addEventListener('keydown', bloquearTeclas);
+            document.addEventListener('contextmenu', bloquearClick);
+        } else {
+            alert('❌ Modo Privado Desactivado');
+            document.removeEventListener('keydown', bloquearTeclas);
+            document.removeEventListener('contextmenu', bloquearClick);
+        }
+    }
+
+    function bloquearTeclas(e) {
+        if (e.key === 'PrintScreen' ||
+            (e.ctrlKey && (e.key === 'u' || e.key === 'U' || e.key === 'c' || e.key === 'C')) ||
+            (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'i'))) {
+            e.preventDefault();
+            alert('⚠️ Acción bloqueada en modo privado.');
+        }
+    }
+
+    function bloquearClick(e) {
+        e.preventDefault();
+        alert('⚠️ Click derecho desactivado en modo privado.');
+    }
+
+    /* 🔔 Prueba de Alarma */
+    function pruebaAlarma() {
+        alert('🚨 Prueba de Alarma de Seguridad: sistema en vigilancia.');
+        const audio = new Audio('https://actions.google.com/sounds/v1/alarms/beep_short.ogg');
+        audio.play();
     }
 </script>
 @endsection

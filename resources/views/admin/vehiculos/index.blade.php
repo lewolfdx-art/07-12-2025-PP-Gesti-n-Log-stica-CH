@@ -5,26 +5,37 @@
 @section('content')
 <div class="max-w-7xl mx-auto px-6 py-8">
 
-    <div class="flex justify-between items-center mb-6">
+    {{-- 🏷️ Encabezado --}}
+    <div class="flex justify-between items-center mb-4">
         <h2 class="text-3xl font-extrabold text-[#002366] flex items-center gap-2">
-            <i class="bi bi-truck text-[#b40000] text-3xl"></i> Vehículos Registrados
+            <i class="bi bi-truck text-[#b40000] text-4xl"></i> Vehículos Registrados
         </h2>
 
-        <a href="{{ route('admin.vehiculos.create') }}"
-           class="btn-rojo text-sm">
-            <i class="bi bi-plus-circle-fill"></i> Nuevo Vehículo
+        {{-- 🔴 Botón Volver al Panel --}}
+        <a href="{{ route('admin.inicio') }}" class="btn-rojo">
+            <i class="bi bi-arrow-left-circle"></i> Volver al Panel
         </a>
     </div>
 
+    {{-- ✅ Botón para crear nuevo vehículo --}}
+    <div class="mb-4">
+        <a href="{{ route('admin.vehiculos.create') }}" 
+           class="btn-rojo inline-flex items-center gap-2">
+            <i class="bi bi-plus-circle"></i> Nuevo Vehículo
+        </a>
+    </div>
+
+    {{-- ✅ Mensaje de éxito --}}
     @if (session('success'))
-        <div class="bg-green-100 border border-green-400 text-green-800 px-4 py-3 rounded mb-6 relative" role="alert">
+        <div class="bg-green-100 border border-green-400 text-green-800 px-4 py-3 rounded mb-6">
             {{ session('success') }}
         </div>
     @endif
 
+    {{-- 📋 Tabla de vehículos --}}
     <div class="overflow-x-auto bg-white rounded-xl shadow">
         <table class="min-w-full border border-gray-300 text-sm">
-            <thead class="bg-gray-100 text-[#002366] uppercase text-center">
+            <thead class="bg-gray-100 text-[#002366] uppercase text-center font-semibold">
                 <tr>
                     <th class="py-3 px-4">Placa</th>
                     <th class="py-3 px-4">Tipo</th>
@@ -42,33 +53,38 @@
                                 @case('disponible')
                                     <span class="inline-block bg-green-600 text-white px-3 py-1 rounded-full text-xs">Disponible</span>
                                     @break
-                                @case('en servicio')
-                                    <span class="inline-block bg-yellow-400 text-black px-3 py-1 rounded-full text-xs">En servicio</span>
+                                @case('proceso de vaciado en curso')
+                                    <span class="inline-block bg-yellow-400 text-black px-3 py-1 rounded-full text-xs">Vaciado en curso</span>
                                     @break
                                 @default
-                                    <span class="inline-block bg-gray-500 text-white px-3 py-1 rounded-full text-xs">Mantenimiento</span>
+                                    <span class="inline-block bg-gray-500 text-white px-3 py-1 rounded-full text-xs">{{ ucfirst($vehiculo->estado) }}</span>
                             @endswitch
                         </td>
-                        <td class="py-3 px-4">
-                            <div class="flex justify-center gap-x-4">
-                                <a href="{{ route('admin.vehiculos.edit', $vehiculo) }}"
-                                   class="text-white text-xs px-3 py-1 rounded shadow-sm"
-                                   style="background-color: #002366;">
-                                    <i class="bi bi-pencil-square me-1"></i> Editar
-                                </a>
+                        <td class="py-3 px-4 flex flex-wrap justify-center gap-2">
 
-                                <form action="{{ route('admin.vehiculos.destroy', $vehiculo) }}"
-                                      method="POST"
-                                      onsubmit="return confirm('¿Eliminar este vehículo?')">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit"
-                                            class="text-white text-xs px-3 py-1 rounded shadow-sm"
-                                            style="background-color: #b40000;">
-                                        <i class="bi bi-trash-fill me-1"></i> Eliminar
-                                    </button>
-                                </form>
-                            </div>
+                            {{-- 👁 Botón Mostrar --}}
+                            <a href="{{ route('admin.vehiculos.show', $vehiculo) }}"
+                               class="inline-flex items-center px-3 py-1.5 bg-green-600 text-white text-xs font-medium rounded hover:bg-green-700 transition">
+                                <i class="bi bi-eye"></i> Ver
+                            </a>
+
+                            {{-- ✏ Botón Editar --}}
+                            <a href="{{ route('admin.vehiculos.edit', $vehiculo) }}"
+                               class="inline-flex items-center px-3 py-1.5 bg-blue-600 text-white text-xs font-medium rounded hover:bg-blue-700 transition">
+                                <i class="bi bi-pencil-square"></i> Editar
+                            </a>
+
+                            {{-- 🗑 Botón Eliminar --}}
+                            <form action="{{ route('admin.vehiculos.destroy', $vehiculo) }}"
+                                  method="POST"
+                                  onsubmit="return confirm('¿Eliminar este vehículo?')">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit"
+                                        class="inline-flex items-center px-3 py-1.5 bg-red-600 text-white text-xs font-medium rounded hover:bg-red-700 transition">
+                                    <i class="bi bi-trash-fill"></i> Eliminar
+                                </button>
+                            </form>
                         </td>
                     </tr>
                 @empty
@@ -78,15 +94,6 @@
                 @endforelse
             </tbody>
         </table>
-    </div>
-
-    {{-- Botón de Volver --}}
-    <div class="mt-6">
-        <a href="{{ route('dashboard') }}"
-           class="inline-flex items-center gap-2 text-sm text-white px-4 py-2 rounded shadow-sm"
-           style="background-color: #6c757d;">
-            <i class="bi bi-arrow-left-circle"></i> Volver
-        </a>
     </div>
 
 </div>

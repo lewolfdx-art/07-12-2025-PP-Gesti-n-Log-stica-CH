@@ -12,59 +12,51 @@
     <!-- AOS (Animate On Scroll) -->
     <link href="https://unpkg.com/aos@2.3.4/dist/aos.css" rel="stylesheet">
 
-    <!-- Estilo institucional -->
     <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            width: 100%;
+        }
         body {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             background-color: #ffffff;
             color: #111;
+            transform: scale(1.25);
+            transform-origin: top left;
+            width: 80%;
+        }
+
+        main {
+            flex: 1;
+            width: 100%;
+            margin: 0;
+            padding: 0;
+            background-color: white;
         }
 
         header {
             background-color: #002366;
             color: white;
             padding: 2rem 0;
-        }
-
-        .logo-container {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 1.5rem;
-        }
-
-        .logo-container img {
-            height: 100px;
-        }
-
-        .logo-title {
-            font-size: 3rem; /* Más grande aún */
-            font-weight: bold;
-            text-transform: uppercase;
-            line-height: 1.2;
-        }
-
-        .logo-title span:first-child {
-            color: #b40000;
-        }
-
-        .logo-title span:last-child {
-            color: #ffffff;
+            width: 100%;
         }
 
         nav {
             margin-top: 1.5rem;
         }
-
         nav a {
-            font-size: 1.25rem; /* ⬆️ Más grande el texto */
+            font-size: 1.25rem;
             font-weight: 600;
             color: white;
             padding: 0.75rem 1rem;
             display: inline-block;
             transition: color 0.3s ease;
         }
-
         nav a:hover {
             color: #facc15;
         }
@@ -75,25 +67,28 @@
             padding: 1rem;
             text-align: center;
             font-size: 0.95rem;
+            width: 100%;
         }
 
+        /* Caja sin bordes ni sombras */
         .container-box {
-            background-color: #f9f9f9;
-            border: 1px solid #e5e7eb;
+            background-color: white;
+            width: 100%;
+            border: none;
+            border-radius: 0;
+            box-shadow: none;
             padding: 2rem;
-            border-radius: 8px;
-            box-shadow: 0 0 10px rgba(0,0,0,0.1);
         }
     </style>
 </head>
 <body>
 
-    <!-- Header institucional con logo -->
     <header>
-        <div class="logo-container mb-4">
-            <img src="{{ asset('img/logo1.jpg') }}" alt="Logo Concretera Huancayo">
-            <h1 class="logo-title tracking-wide">
-                <span>CONCRETERA</span><br><span>HUANCAYO</span>
+        <div class="logo-container mb-4 flex justify-center items-center gap-6">
+            <img src="{{ asset('img/logo1.jpg') }}" alt="Logo Concretera Huancayo" style="height: 100px;">
+            <h1 class="logo-title text-5xl font-bold uppercase leading-tight">
+                <span style="color:#b40000;">CONCRETERA</span><br>
+                <span style="color:white;">HUANCAYO</span>
             </h1>
         </div>
 
@@ -108,22 +103,29 @@
         </nav>
     </header>
 
-    <!-- Contenido principal -->
-    <main class="container mx-auto p-6">
+    <!-- MAIN con container-box ancho completo -->
+    <main class="flex-1 bg-white p-0">
         <div class="container-box">
             @yield('content')
         </div>
     </main>
 
-    <!-- Footer institucional -->
-    <footer class="text-center text-white bg-[#111] py-6 text-sm">
+    <footer>
         <p>© {{ date('Y') }} - Concretera Huancayo. Todos los derechos reservados.</p>
-        <p class="mt-1">Planta: <a href="https://www.google.com/maps?q=-12.09486830787549,-75.23452838465744" target="_blank" class="underline text-blue-400">WQ38+W57, Huamancaca 12425</a></p>
-        <p class="mt-1">Cel: 957 924 586 · WhatsApp: 982 337 770 · Email: <a href="mailto:amgeotop.sac@gmail.com" class="underline text-blue-400">amgeotop.sac@gmail.com</a></p>
+        <p class="mt-1">
+            Planta:
+            <a href="https://www.google.com/maps?q=-12.09486830787549,-75.23452838465744"
+               target="_blank" class="underline text-blue-400">
+               WQ38+W57, Huamancaca 12425
+            </a>
+        </p>
+        <p class="mt-1">Cel: 957 924 586 · WhatsApp: 982 337 770 · Email:
+            <a href="mailto:amgeotop.sac@gmail.com" class="underline text-blue-400">
+                amgeotop.sac@gmail.com
+            </a>
+        </p>
     </footer>
 
-
-    <!-- Scripts -->
     <script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
     <script>
         AOS.init();

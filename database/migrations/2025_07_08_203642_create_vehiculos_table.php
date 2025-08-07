@@ -13,7 +13,7 @@ return new class extends Migration
             $table->string('placa')->unique();
             $table->string('tipo', 50);
             $table->string('marca', 50); // ✅ Marca del vehículo
-            $table->enum('estado', ['disponible', 'en servicio', 'mantenimiento']);
+            $table->enum('estado', ['disponible', 'proceso de vaciado en curso', 'en mantenimiento']);
             $table->timestamps();
         });
     }

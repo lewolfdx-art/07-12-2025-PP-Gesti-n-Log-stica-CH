@@ -85,6 +85,7 @@
             margin: 0 1rem;
             font-weight: 500;
             transition: all 0.3s ease;
+            font-size: 20px;
         }
 
         .nav-link:hover {
@@ -122,10 +123,11 @@
 
     <!-- Header -->
     <header style="background-color: #002366;" class="py-6 shadow-lg">
-        <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between px-4">
+        <div class="flex flex-col md:flex-row items-center justify-between px-4">
+
             <a href="{{ url('/') }}" class="flex items-center gap-3">
                 <img src="{{ asset('img/logo1.jpg') }}" alt="Logo Concretera Huancayo" class="w-16 h-16 object-contain">
-                <div class="text-2xl font-extrabold uppercase tracking-wide logo-title">
+                <div class="text-3xl font-extrabold uppercase tracking-wide logo-title">
                     <span>Concretera</span> <span>Huancayo</span>
                 </div>
             </a>
@@ -158,15 +160,16 @@
     </header>
 
     <!-- Contenido principal -->
-    <main class="max-w-7xl mx-auto px-4 py-10">
-        <div class="content-box">
+    <main class="w-full px-0 py-10">
+
             @yield('content')
         </div>
     </main>
 
 <!-- Footer -->
 <footer class="pt-10 pb-6 px-6 mt-10 text-sm">
-    <div class="max-w-7xl mx-auto grid md:grid-cols-3 gap-6 text-white">
+    <div class="grid md:grid-cols-3 gap-6 text-white">
+
         <!-- Oficina Administrativa -->
         <div>
             <h4 class="text-lg font-bold mb-2 text-[#ffcc00]">Oficina Administrativa</h4>

@@ -12,7 +12,10 @@ return new class extends Migration
     public function up()
     {
         Schema::table('pagos', function (Blueprint $table) {
-            $table->string('estado')->default('pendiente');
+            if (!Schema::hasColumn('pagos', 'estado')) {
+                $table->string('estado')->default('pendiente');
+            }
+            
         });
     }
 

@@ -45,12 +45,6 @@
             <h2 class="text-lg font-semibold text-[#002366] mb-2"><i class="bi bi-bar-chart-line-fill me-2"></i> Panel de Estadísticas</h2>
             <p class="text-sm text-gray-600">Resumen visual de indicadores clave.</p>
         </a>
-        
-        <!-- Producción de Concreto -->
-        <a href="{{ route('admin.produccion.index') }}" class="block bg-white rounded-xl shadow-lg hover:shadow-xl transition p-6 border-l-4 border-[#b40000]">
-            <h2 class="text-lg font-semibold text-[#002366] mb-2"><i class="bi bi-truck me-2"></i> Producción de Concreto</h2>
-            <p class="text-sm text-gray-600">Registro y control del volumen producido.</p>
-        </a>
     </div>
 </div>
 @endsection

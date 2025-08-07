@@ -18,13 +18,17 @@ class Cliente extends Model
         'estado',
         'lat',
         'lng',
-        'documento' // si lo estás usando
+        
+        // ✅ Faltaban estos
+        'metros_cubicos',
+        'precio_m3',
+        'monto_deuda',
+        'tipo_concreto',
+        'estado_deuda',
+        'observaciones_deuda',
     ];
 
-    public function deudas()
-    {
-        return $this->hasMany(\App\Models\Deuda::class);
-    }
+
 
     public function pedidos()
     {

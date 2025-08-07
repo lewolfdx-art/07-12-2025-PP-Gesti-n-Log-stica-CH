@@ -14,18 +14,18 @@ return new class extends Migration
         Schema::create('pagos', function (Blueprint $table) {
             $table->id();
 
-            // Relación con clientes
-            $table->foreignId('cliente_id')->constrained('clientes')->onDelete('cascade');
+            // 🔗 Relación con clientes
+            $table->foreignId('cliente_id')->constrained()->onDelete('cascade');
 
-            $table->string('concepto')->nullable(); // Opcional
+            // 💰 Campos principales
+            $table->decimal('monto_total', 10, 2);   // Monto total de la compra/pedido
+            $table->decimal('abono', 10, 2);         // Pago realizado por el cliente
+            $table->decimal('saldo_deuda', 10, 2);   // Lo que queda pendiente después del abono
 
-            // Nuevos campos
-            $table->decimal('monto_total', 10, 2); // Precio total del producto o pedido
-            $table->decimal('abono', 10, 2);       // Lo que pagó el cliente
-            $table->decimal('deuda', 10, 2);       // Calculado automáticamente
-
+            // 📆 Información del pago
             $table->date('fecha');
-            $table->string('metodo', 100);
+            $table->string('metodo');                // Efectivo, transferencia, Yape, etc.
+            $table->string('estado')->default('pendiente'); // pendiente, completado, etc.
 
             $table->timestamps();
         });

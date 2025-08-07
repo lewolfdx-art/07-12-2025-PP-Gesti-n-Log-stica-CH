@@ -23,7 +23,10 @@ class EstadisticaController extends Controller
 
         $pedidosPendientes = Pedido::where('estado', 'pendiente')->count();
         $produccionTotal = Pedido::sum('volumen_m3'); // o 'metros_cubicos' si lo usas así
-        $deudaAcumulada = Cliente::sum('deuda');
+
+        // Cambiar aquí:
+        $deudaAcumulada = Cliente::sum('monto_deuda');
+
         $empleadosActivos = Empleado::where('estado', 'activo')->count();
         $vehiculosDisponibles = Vehiculo::where('estado', 'disponible')->count();
 

@@ -3,11 +3,14 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use App\Models\Producto;
 
 class PublicProductoController extends Controller
 {
     public function index()
     {
-        return view('productos.index'); // ya tienes esta vista
+        $productos = Producto::all();
+        return view('public.productos.index', compact('productos'));
+            
     }
 }

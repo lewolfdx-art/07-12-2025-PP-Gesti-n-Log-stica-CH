@@ -4,8 +4,8 @@
 <div class="max-w-6xl mx-auto p-6 bg-white rounded-lg shadow">
     <div class="flex justify-between items-center mb-6">
         <h1 class="text-3xl font-bold text-blue-900">Estadísticas Generales</h1>
-        <a href="{{ route('dashboard') }}" class="inline-block bg-gray-700 hover:bg-gray-900 text-white font-bold py-2 px-4 rounded">
-            <i class="bi bi-arrow-left-circle me-1"></i> Volver al Panel
+        <a href="{{ route('admin.inicio') }}" class="btn-rojo">
+            <i class="bi bi-arrow-left-circle"></i> Volver al Panel
         </a>
     </div>
 

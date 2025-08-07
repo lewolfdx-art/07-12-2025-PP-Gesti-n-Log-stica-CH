@@ -28,6 +28,7 @@ class ProductoController extends Controller
     {
         $request->validate([
             'nombre' => 'required|string|max:255',
+            'descripcion' => 'nullable|string',
             'categoria' => 'nullable|string|max:255',
             'precio' => 'nullable|numeric',
             'imagen' => 'nullable|image|max:2048',
@@ -35,6 +36,7 @@ class ProductoController extends Controller
 
         $producto = new Producto();
         $producto->nombre = $request->nombre;
+        $producto->descripcion = $request->descripcion;
         $producto->categoria = $request->categoria;
         $producto->precio = $request->precio;
 
@@ -58,6 +60,7 @@ class ProductoController extends Controller
     {
         $request->validate([
             'nombre' => 'required|string|max:255',
+            'descripcion' => 'nullable|string',
             'categoria' => 'nullable|string|max:255',
             'precio' => 'nullable|numeric',
             'imagen' => 'nullable|image|max:2048',
@@ -65,6 +68,7 @@ class ProductoController extends Controller
 
         $producto = Producto::findOrFail($id);
         $producto->nombre = $request->nombre;
+        $producto->descripcion = $request->descripcion;
         $producto->categoria = $request->categoria;
         $producto->precio = $request->precio;
 

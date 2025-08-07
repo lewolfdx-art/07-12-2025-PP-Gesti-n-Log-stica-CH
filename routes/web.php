@@ -10,16 +10,16 @@ use App\Http\Controllers\EstadisticaController;
 use App\Http\Controllers\AlcanceController;
 use App\Http\Controllers\LibroReclamacionesController;
 use App\Http\Controllers\PublicProductoController;
-use App\Http\Controllers\ProduccionController;
+
 
 // Controladores admin
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ProductoController as AdminProductoController;
 use App\Http\Controllers\Admin\PagoController as AdminPagoController;
 use App\Http\Controllers\Admin\EmpleadoController as AdminEmpleadoController;
-use App\Http\Controllers\Admin\DeudaController;
 
-// Vehículos
+
+// Vehículos (ADMIN)
 use App\Http\Controllers\VehiculoController;
 
 // Pedidos
@@ -30,7 +30,7 @@ use App\Http\Controllers\Auth\LoginController;
 
 // Página de bienvenida
 Route::get('/', function () {
-    return view('inicio'); // ← Esto cargará resources/views/inicio.blade.php
+    return view('inicio'); // ← Cargará resources/views/inicio.blade.php
 });
 
 // ✅ Redirige /dashboard al panel admin
@@ -72,22 +72,32 @@ Route::get('/productos', [PublicProductoController::class, 'index'])->name('prod
 // 🔐 Panel ADMIN
 Route::prefix('admin')
     ->name('admin.')
-    ->middleware(['auth', 'role:Admin'])
+    ->middleware(['auth', 'checkrole:admin'])
+
     ->group(function () {
+
         Route::get('inicio', [DashboardController::class, 'index'])->name('inicio');
 
         Route::get('estadisticas', [EstadisticaController::class, 'index'])->name('estadisticas.index');
+
         Route::resource('productos', AdminProductoController::class);
         Route::resource('pagos', AdminPagoController::class);
         Route::resource('empleados', AdminEmpleadoController::class);
-        Route::resource('deudas', DeudaController::class);
-        Route::get('deudas/resumen', [DeudaController::class, 'resumen'])->name('deudas.resumen');
+
+
+        // ✅ Vehículos solo dentro de admin
         Route::resource('vehiculos', VehiculoController::class);
-        Route::resource('produccion', ProduccionController::class); // ✅ PRODUCCIÓN
+
+        
+
         Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
     });
+
 
 // 🔑 Autenticación con LoginController
 Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
 Route::post('/login', [LoginController::class, 'login']);
 Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
+
+// Productos Públicos
+Route::get('/productos', [PublicProductoController::class, 'index'])->name('productos.publico');

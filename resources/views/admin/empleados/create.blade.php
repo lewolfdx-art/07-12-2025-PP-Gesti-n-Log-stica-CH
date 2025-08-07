@@ -24,6 +24,17 @@
                 <p class="text-red-600 mt-1 text-sm">{{ $message }}</p>
             @enderror
         </div>
+        
+        <div class="mb-5"> {{-- 👈 este es el nuevo bloque para DNI --}}
+            <label for="dni" class="block mb-2 font-semibold text-[#002366]">DNI</label>
+            <input type="text" name="dni" id="dni"
+                   value="{{ old('dni', $empleado->dni ?? '') }}"
+                   required maxlength="8"
+                   class="w-full px-4 py-2 border border-blue-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600 transition" />
+            @error('dni')
+                <p class="text-red-600 mt-1 text-sm">{{ $message }}</p>
+            @enderror
+        </div>
 
         <div class="mb-5">
             <label for="cargo" class="block mb-2 font-semibold text-[#002366]">Cargo</label>

@@ -23,7 +23,7 @@ class UserSeeder extends Seeder
         $andrew = User::create([
             'name' => 'Andrew Vega Reyes',
             'email' => '72638273@continental.edu.pe',
-            'password' => bcrypt('Sistemas@Conti'),
+            'password' => bcrypt('NOMERCY1881m'),
         ]);
 
         // Asigna el rol

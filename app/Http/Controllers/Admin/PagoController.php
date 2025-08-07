@@ -1,92 +1,70 @@
-<?php
+<?php 
 
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Pago;
 use App\Models\Cliente;
-use App\Models\Deuda;
+use App\Models\HistorialAbono;
 use Illuminate\Http\Request;
 
 class PagoController extends Controller
 {
     public function index()
     {
-        $pagos = Pago::with(['cliente', 'deuda'])->latest()->get();
+        $pagos = Pago::with('cliente')->latest()->get();
         return view('admin.pagos.index', compact('pagos'));
     }
 
     public function create()
     {
         $clientes = Cliente::all();
-
-        $deudas = Deuda::with('cliente')
-            ->where('estado', '!=', 'pagado')
-            ->orderBy('fecha', 'desc')
-            ->get();
-
-        return view('admin.pagos.create', compact('clientes', 'deudas'));
+        return view('admin.pagos.create', compact('clientes'));
     }
 
     public function store(Request $request)
     {
         $request->validate([
-            'cliente_id'   => 'required|exists:clientes,id',
-            'deuda_id'     => 'nullable|exists:deudas,id',
-            'monto_total'  => 'required|numeric|min:0.01',
-            'abono'        => 'required|numeric|min:0',
-            'fecha'        => 'required|date',
-            'metodo'       => 'nullable|string|max:100',
-            'estado'       => 'required|in:completado,pendiente',
+            'cliente_id' => 'required|exists:clientes,id',
+            'abono'      => 'required|numeric|min:0',
+            'fecha'      => 'required|date',
+            'metodo'     => 'required|string',
+            'estado'     => 'required|string',
         ]);
 
-        $deudaCalculada = $request->monto_total - $request->abono;
+        $cliente = Cliente::findOrFail($request->cliente_id);
+        $montoTotal = $cliente->monto_deuda ?? 0;
 
-        // Si no hay deuda seleccionada, buscar o crear una
-        if (!$request->filled('deuda_id')) {
-            $deudaExistente = Deuda::where('cliente_id', $request->cliente_id)
-                ->where('estado', '!=', 'pagado')
-                ->first();
-
-            if (!$deudaExistente) {
-                $nuevaDeuda = Deuda::create([
-                    'cliente_id'    => $request->cliente_id,
-                    'monto'         => $deudaCalculada,
-                    'fecha'         => $request->fecha,
-                    'estado'        => 'abonado',
-                    'observaciones' => 'Deuda generada por pago parcial',
-                ]);
-                $request->merge(['deuda_id' => $nuevaDeuda->id]);
-            } else {
-                $request->merge(['deuda_id' => $deudaExistente->id]);
-            }
-        }
-
-        // Crear el pago con campos nuevos
+        // ✅ Creamos el pago principal
         $pago = Pago::create([
-            'cliente_id'   => $request->cliente_id,
-            'deuda_id'     => $request->deuda_id,
-            'concepto'     => $request->concepto,
-            'monto_total'  => $request->monto_total,
-            'abono'        => $request->abono,
-            'saldo_deuda'  => $request->monto_total - $request->abono,
-            'fecha'        => $request->fecha,
-            'metodo'       => $request->metodo,
-            'estado'       => 'completado',
+            'cliente_id'  => $cliente->id,
+            'monto_total' => $montoTotal,
+            'abono'       => 0, // abono se manejará con el historial
+            'saldo_deuda' => $montoTotal,
+            'fecha'       => $request->fecha,
+            'metodo'      => $request->metodo,
+            'estado'      => 'pendiente',
         ]);
-        
 
-        if ($pago->deuda_id) {
-            $deuda = Deuda::find($pago->deuda_id);
-            if ($deuda) {
-                $this->actualizarEstadoDeuda($deuda);
-        
-                return redirect()
-                    ->route('admin.deudas.show', $deuda->id)
-                    ->with('success', 'Pago registrado correctamente.');
-            }
-        }
-        return redirect()->route('admin.pagos.index')->with('success', 'Pago registrado correctamente.');
+        // ✅ Guardamos el primer abono en el historial
+        HistorialAbono::create([
+            'pago_id' => $pago->id,
+            'monto'   => $request->abono,
+            'fecha'   => $request->fecha,
+        ]);
+
+        // ✅ Recalculamos saldo
+        $total_abonado = $pago->historial_abonos()->sum('monto');
+        $saldo = $montoTotal - $total_abonado;
+
+        $pago->update([
+            'abono'       => $total_abonado,
+            'saldo_deuda' => $saldo,
+            'estado'      => ($saldo <= 0) ? 'completado' : 'pendiente',
+        ]);
+
+        return redirect()->route('admin.pagos.index')
+                         ->with('success', '✅ Pago registrado y primer abono agregado.');
     }
 
     public function show(Pago $pago)
@@ -97,75 +75,48 @@ class PagoController extends Controller
     public function edit(Pago $pago)
     {
         $clientes = Cliente::all();
-
-        $deudas = Deuda::with('cliente')
-            ->where('estado', '!=', 'pagado')
-            ->orWhere('id', $pago->deuda_id)
-            ->get();
-
-        return view('admin.pagos.edit', compact('pago', 'clientes', 'deudas'));
+        return view('admin.pagos.edit', compact('pago', 'clientes'));
     }
 
     public function update(Request $request, Pago $pago)
     {
         $request->validate([
-            'cliente_id'   => 'required|exists:clientes,id',
-            'deuda_id'     => 'nullable|exists:deudas,id',
-            'monto_total'  => 'required|numeric|min:0.01',
-            'abono'        => 'required|numeric|min:0',
-            'fecha'        => 'required|date',
-            'metodo'       => 'required|string|max:100',
-            'estado'       => 'required|in:completado,pendiente',
+            'abono'      => 'required|numeric|min:0',
+            'fecha'      => 'required|date',
+            'metodo'     => 'required|string',
+            'estado'     => 'nullable|string',
         ]);
-    
-        $deudaCalculada = $request->monto_total - $request->abono;
-    
+
+        // ✅ Guardar un nuevo abono en historial (NO reemplaza el anterior)
+        HistorialAbono::create([
+            'pago_id' => $pago->id,
+            'monto'   => $request->abono,
+            'fecha'   => $request->fecha,
+        ]);
+
+        // ✅ Sumar todos los abonos
+        $total_abonado = $pago->historial_abonos()->sum('monto');
+
+        // ✅ Recalcular saldo
+        $saldo = $pago->monto_total - $total_abonado;
+        if ($saldo < 0) $saldo = 0;
+
+        // ✅ Actualizar pago principal
         $pago->update([
-            'cliente_id'   => $request->cliente_id,
-            'deuda_id'     => $request->deuda_id,
-            'concepto'     => $request->concepto,
-            'monto_total'  => $request->monto_total,
-            'abono'        => $request->abono,
-            'saldo_deuda'  => $deudaCalculada,
-            'fecha'        => $request->fecha,
-            'metodo'       => $request->metodo,
-            'estado'       => $request->estado,
+            'abono'       => $total_abonado,
+            'saldo_deuda' => $saldo,
+            'metodo'      => $request->metodo,
+            'estado'      => ($saldo <= 0) ? 'completado' : 'pendiente',
         ]);
-    
-        if ($pago->deuda_id) {
-            $deuda = Deuda::find($pago->deuda_id);
-            if ($deuda) {
-                $this->actualizarEstadoDeuda($deuda);
-            }
-        }
-    
-        return redirect()->route('admin.pagos.index')->with('success', 'Pago actualizado correctamente.');
+
+        return redirect()->route('admin.pagos.index')
+                         ->with('success', '✅ Nuevo abono registrado y saldo recalculado.');
     }
-    
+
     public function destroy(Pago $pago)
     {
-        $deuda = $pago->deuda;
         $pago->delete();
-
-        if ($deuda) {
-            $this->actualizarEstadoDeuda($deuda);
-        }
-
-        return redirect()->route('admin.pagos.index')->with('success', 'Pago eliminado correctamente.');
-    }
-
-    private function actualizarEstadoDeuda(Deuda $deuda)
-    {
-        $totalAbonado = $deuda->pagos()->sum('abono');
-
-        if ($totalAbonado == 0) {
-            $deuda->estado = 'pendiente';
-        } elseif ($totalAbonado >= $deuda->monto) {
-            $deuda->estado = 'pagado';
-        } else {
-            $deuda->estado = 'abonado';
-        }
-
-        $deuda->save();
+        return redirect()->route('admin.pagos.index')
+                         ->with('success', '✅ Pago eliminado.');
     }
 }

@@ -28,9 +28,9 @@
                 ['Productos', 'admin.productos.index', 'bi-box-seam', 'Catálogo de productos ofrecidos.'],
                 ['Pagos', 'admin.pagos.index', 'bi-cash-coin', 'Historial y registro de pagos.'],
                 ['Empleados', 'admin.empleados.index', 'bi-person-badge', 'Lista de personal y administración.'],
-                ['Deudas', 'admin.deudas.index', 'bi-exclamation-circle', 'Gestión de deudas de clientes.'],
+                
                 ['Vehículos', 'admin.vehiculos.index', 'bi-truck-front', 'Control y disponibilidad de unidades.'],
-                ['Producción de Concreto', 'admin.produccion.index', 'bi-truck', 'Registro y control del volumen producido.'],
+               
                 ['Estadísticas', 'admin.estadisticas.index', 'bi-graph-up', 'Visualización de métricas y rendimiento.'],
             ];
         @endphp

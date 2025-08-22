@@ -101,3 +101,6 @@ Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 
 // Productos Públicos
 Route::get('/productos', [PublicProductoController::class, 'index'])->name('productos.publico');
+
+Route::get('admin/pagos/{pago}/boleta', [\App\Http\Controllers\Admin\PagoController::class, 'boleta'])
+    ->name('admin.pagos.boleta');

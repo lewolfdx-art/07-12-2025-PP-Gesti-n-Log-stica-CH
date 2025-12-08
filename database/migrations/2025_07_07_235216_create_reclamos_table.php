@@ -13,9 +13,11 @@ return new class extends Migration
     {
         Schema::create('reclamos', function (Blueprint $table) {
             $table->id();
-            $table->string('nombre');
-            $table->string('email')->nullable();
+            $table->string('nombre', 100);
+            $table->string('email', 100);
+            $table->string('telefono', 9);
             $table->text('mensaje');
+            $table->string('ip')->nullable();
             $table->timestamps();
         });
     }

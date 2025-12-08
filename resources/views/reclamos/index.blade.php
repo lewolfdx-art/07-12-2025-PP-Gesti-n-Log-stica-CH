@@ -1,48 +1,67 @@
+{{-- resources/views/reclamos/index.blade.php --}}
 @extends('layouts.app')
 
-@section('title', 'Libro de Reclamaciones - Concretera Huancayo')
+@section('title', 'Lista de Reclamos - Admin')
 
 @section('content')
-    <h2 class="text-2xl font-bold text-[#002366] mb-4">Libro de Reclamaciones</h2>
+<div class="py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="bg-white shadow overflow-hidden sm:rounded-lg">
+            <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
+                <h2 class="text-2xl font-bold text-gray-800">
+                    Libro de Reclamaciones 
+                    <span class="text-sm font-normal text-gray-600">
+                        ({{ $reclamos->count() }} registro{{ $reclamos->count() !== 1 ? 's' : '' }})
+                    </span>
+                </h2>
+                <a href="{{ route('libro-reclamaciones.create') }}" 
+                   class="text-sm text-[#b40000] hover:underline">
+                    ← Ver formulario público
+                </a>
+            </div>
 
-    <p class="text-gray-700 mb-4">
-        Si tienes un reclamo o sugerencia, completa el siguiente formulario o descarga el PDF oficial del Libro de Reclamaciones.
-    </p>
+            @if(session('success'))
+                <div class="bg-green-100 border-l-4 border-green-500 text-green-700 p-4 mx-6 mt-4 rounded">
+                    {{ session('success') }}
+                </div>
+            @endif
 
-    <form action="#" method="POST" class="space-y-4">
-        @csrf
-
-        <div>
-            <label class="block font-medium text-gray-800">Nombre completo</label>
-            <input type="text" name="nombre" class="w-full border border-gray-300 rounded px-3 py-2" required>
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Fecha</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Nombre</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Teléfono</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Email</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Mensaje</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">IP</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200">
+                        @forelse($reclamos as $reclamo)
+                            <tr class="hover:bg-gray-50">
+                                <td class="px-6 py-4 text-sm">
+                                    {{ $reclamo->created_at->format('d/m/Y H:i') }}
+                                    <br><small class="text-gray-500">{{ $reclamo->created_at->diffForHumans() }}</small>
+                                </td>
+                                <td class="px-6 py-4 text-sm font-medium">{{ $reclamo->nombre }}</td>
+                                <td class="px-6 py-4 text-sm">{{ $reclamo->telefono }}</td>
+                                <td class="px-6 py-4 text-sm text-gray-600">{{ $reclamo->email }}</td>
+                                <td class="px-6 py-4 text-sm max-w-xs truncate">{{ Str::limit($reclamo->mensaje, 80) }}</td>
+                                <td class="px-6 py-4 text-xs font-mono text-gray-500">{{ $reclamo->ip ?? '—' }}</td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="6" class="text-center py-12 text-gray-500">
+                                    No hay reclamos registrados aún.
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
         </div>
-
-        <div>
-            <label class="block font-medium text-gray-800">Correo electrónico</label>
-            <input type="email" name="email" class="w-full border border-gray-300 rounded px-3 py-2" required>
-        </div>
-
-        <div>
-            <label class="block font-medium text-gray-800">Número de teléfono</label>
-            <input type="tel" name="telefono" class="w-full border border-gray-300 rounded px-3 py-2" required placeholder="Ej. 987654321">
-        </div>
-
-        <div>
-            <label class="block font-medium text-gray-800">Reclamo / Sugerencia</label>
-            <textarea name="reclamo" rows="4" class="w-full border border-gray-300 rounded px-3 py-2" required></textarea>
-        </div>
-
-        <button type="submit"
-            style="background-color: #b40000 !important"
-            class="inline-block text-white font-bold px-6 py-3 rounded shadow-md border-l-4 border-[#b40000] hover:shadow-xl transition">
-            Enviar Reclamo
-        </button>
-    </form>
-
-    <div class="mt-6">
-        <a href="{{ asset('libro-reclamaciones.pdf') }}" target="_blank"
-           class="text-[#b40000] font-semibold hover:underline">
-            📄 Descargar libro oficial (PDF)
-        </a>
     </div>
+</div>
 @endsection

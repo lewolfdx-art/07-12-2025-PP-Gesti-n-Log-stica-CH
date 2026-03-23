@@ -29,19 +29,22 @@
         .btn-rojo {
             background-color: #b40000;
             color: white;
-            padding: 0.5rem 1rem;
-            border-radius: 8px;
+            padding: 0.35rem 0.9rem; /* ← más pequeño y ajustado */
+            border-radius: 6px;
             font-weight: 600;
+            font-size: 0.9rem; /* ← fuente más pequeña para no romper */
             transition: background 0.3s ease, transform 0.2s ease;
             text-decoration: none;
             display: inline-flex;
             align-items: center;
-            gap: 0.5rem;
+            gap: 0.35rem;
+            white-space: nowrap;
+            margin-left: 0.5rem; /* ← pequeño espacio a la izquierda */
         }
 
         .btn-rojo:hover {
             background-color: #8d0000;
-            transform: scale(1.02);
+            transform: scale(1.05);
         }
 
         .btn-azul {
@@ -82,10 +85,10 @@
 
         .nav-link {
             color: #ffffff;
-            margin: 0 1rem;
+            margin: 0 0.8rem; /* ← margen más pequeño para que quepa mejor */
             font-weight: 500;
             transition: all 0.3s ease;
-            font-size: 20px;
+            font-size: 1.1rem; /* ← un poco más pequeño para zoom 90% */
         }
 
         .nav-link:hover {
@@ -114,6 +117,18 @@
         footer a:hover {
             color: #b40000;
         }
+
+        /* Ajuste para pantallas pequeñas / zoom 90% */
+        @media (max-width: 1024px) {
+            .nav-link {
+                font-size: 1rem;
+                margin: 0 0.5rem;
+            }
+            .btn-rojo {
+                font-size: 0.85rem;
+                padding: 0.3rem 0.8rem;
+            }
+        }
     </style>
 
     @yield('styles')
@@ -133,7 +148,7 @@
             </a>
 
             <!-- Navegación -->
-            <nav class="mt-4 md:mt-0 text-center md:text-right text-sm flex flex-wrap justify-center md:justify-end items-center gap-4">
+            <nav class="mt-4 md:mt-0 text-center md:text-right text-sm flex flex-wrap justify-center md:justify-end items-center gap-3 md:gap-4">
                 <a href="{{ url('/') }}" class="nav-link inline-block">Inicio</a>
                 <a href="{{ url('/nosotros') }}" class="nav-link inline-block">Nosotros</a>
                 <a href="{{ url('/productos') }}" class="nav-link inline-block">Productos</a>
@@ -155,13 +170,29 @@
 
                 <a href="{{ url('/contacto') }}" class="nav-link inline-block">Contacto</a>
                 <a href="{{ url('/libro-reclamaciones') }}" class="nav-link inline-block">Libro de Reclamaciones</a>
+
+                <!-- Botón Login (ahora bien alineado al lado de "Libro de Reclamaciones") -->
+                @guest
+                    <a href="{{ url('/login') }}" class="btn-rojo inline-block text-sm">
+                        <i class="bi bi-box-arrow-in-right"></i> Login
+                    </a>
+                @else
+                    <a href="{{ route('logout') }}" class="btn-gris inline-block text-sm"
+                       onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
+                        <i class="bi bi-box-arrow-right"></i> Cerrar Sesión
+                    </a>
+
+                    <form id="logout-form" action="{{ route('logout') }}" method="POST" class="hidden">
+                        @csrf
+                    </form>
+                @endguest
             </nav>
         </div>
     </header>
 
     <!-- Contenido principal -->
     <main class="w-full px-0 py-10">
-
+        <div class="content-box mx-auto max-w-7xl">
             @yield('content')
         </div>
     </main>
